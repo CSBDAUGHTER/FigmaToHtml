@@ -1,0 +1,75 @@
+# Figma to HTML Converter Configuration
+
+spring:
+  application:
+    name: figma-to-html-converter
+  
+  # Jackson configuration for JSON processing
+  jackson:
+    default-property-inclusion: NON_NULL
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+
+# Figma API Configuration
+figma:
+  api:
+    token: ${FIGMA_API_TOKEN:}
+    base-url: https://api.figma.com/v1
+    timeout: 30s
+    retry-attempts: 3
+
+# Logging Configuration
+logging:
+  level:
+    com.figma.tohtml: INFO
+    org.springframework: WARN
+    org.apache.http: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  file:
+    name: logs/figma-converter.log
+    max-size: 10MB
+    max-history: 30
+
+# Server Configuration (for web interface if needed)
+server:
+  port: 8080
+  servlet:
+    context-path: /figma-converter
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+---
+# Development Profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    com.figma.tohtml: DEBUG
+
+---
+# Production Profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+logging:
+  level:
+    com.figma.tohtml: INFO
+    root: WARN

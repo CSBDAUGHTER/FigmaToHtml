@@ -1,0 +1,138 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.figma'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    
+    // JSON Processing with Jackson
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.0'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.16.0'
+    implementation 'com.fasterxml.jackson.module:jackson-module-parameter-names:2.16.0'
+    
+    // HTTP Client (Java 17 built-in)
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.3'
+    
+    // HTML Generation and CSS Processing
+    implementation 'org.jsoup:jsoup:1.17.1'
+    implementation 'com.helger:ph-css:7.0.2'
+    
+    // Image Processing
+    implementation 'com.twelvemonkeys.imageio:imageio-core:3.10.1'
+    implementation 'com.twelvemonkeys.imageio:imageio-webp:3.10.1'
+    implementation 'com.twelvemonkeys.imageio:imageio-jpeg:3.10.1'
+    implementation 'com.twelvemonkeys.imageio:imageio-png:3.10.1'
+    
+    // Utilities
+    implementation 'org.apache.commons:commons-lang3:3.14.0'
+    implementation 'commons-io:commons-io:2.15.1'
+    implementation 'com.google.guava:guava:32.1.3-jre'
+    
+    // Logging (SLF4J with Logback)
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+    
+    // Configuration
+    implementation 'org.springframework.boot:spring-boot-configuration-processor'
+    
+    // Validation
+    implementation 'org.hibernate.validator:hibernate-validator:8.0.1.Final'
+    
+    // Test Dependencies
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testImplementation 'org.mockito:mockito-core:5.7.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.7.0'
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+    testImplementation 'org.testcontainers:junit-jupiter:1.19.3'
+}
+
+application {
+    mainClass = 'com.figma.tohtml.FigmaToHtmlApplication'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showStandardStreams = false
+    }
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += [
+        '-parameters',
+        '--enable-preview'
+    ]
+}
+
+compileTestJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['--enable-preview']
+}
+
+jar {
+    enabled = true
+    archiveBaseName = 'figma-to-html-converter'
+    archiveVersion = version
+    manifest {
+        attributes(
+            'Main-Class': 'com.figma.tohtml.FigmaToHtmlApplication',
+            'Implementation-Title': 'Figma to HTML Converter',
+            'Implementation-Version': version,
+            'Implementation-Vendor': 'Figma Tools Team',
+            'Java-Version': JavaVersion.current()
+        )
+    }
+}
+
+bootJar {
+    enabled = true
+    archiveBaseName = 'figma-to-html-converter'
+    archiveVersion = version
+    mainClass = 'com.figma.tohtml.FigmaToHtmlApplication'
+}
+
+wrapper {
+    gradleVersion = '8.5'
+    distributionType = Wrapper.DistributionType.ALL
+}
+
+// Custom tasks
+task generateSampleFigmaFile(type: JavaExec) {
+    group = 'application'
+    description = 'Generate a sample Figma file for testing'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.figma.tohtml.util.SampleFigmaGenerator'
+}
+
+task convertSample(type: JavaExec) {
+    group = 'application'
+    description = 'Convert sample Figma file to HTML'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.figma.tohtml.FigmaToHtmlApplication'
+    args = ['--input=sample.json', '--output=sample.html']
+}
